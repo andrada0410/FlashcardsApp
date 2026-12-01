@@ -8,7 +8,10 @@ from langdetect import detect
 
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    http_options=types.HttpOptions(api_version="v1beta"),
+)
 
 def generate_flashcards(text, card_count=15):
     # detect language
@@ -29,6 +32,8 @@ def generate_flashcards(text, card_count=15):
 
     TEXT:
     {text[:2000]}
+    
+    Return only a JSON array. Each item must have "question" and "answer" fields.
     """
 
     try:
@@ -38,6 +43,17 @@ def generate_flashcards(text, card_count=15):
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
+                response_schema=types.Schema(
+                    type=types.Type.ARRAY,
+                    items=types.Schema(
+                        type=types.Type.OBJECT,
+                        properties={
+                            "question": types.Schema(type=types.Type.STRING),
+                            "answer": types.Schema(type=types.Type.STRING),
+                            },
+                            required=["question", "answer"],
+                    ),
+                ),
             )
         )
 
