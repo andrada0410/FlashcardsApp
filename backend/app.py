@@ -2,7 +2,7 @@ import os
 from time import time
 from flask import Flask, request, jsonify, render_template, send_file
 from flask_cors import CORS
-from ai_service import generate_flashcards
+from ai_service import FlashcardGenerationError, generate_flashcards
 from services.text_extraction_service import extract_text_from_pdf, extract_text_from_docx
 from services.pdf_service import generate_pdf
 
@@ -51,7 +51,14 @@ def upload_file():
     last_request[ip] = now
     card_count = request.form.get("cardCount", 15)
 
-    flashcards = generate_flashcards(text, card_count)
+    try:
+        flashcards = generate_flashcards(text, card_count)
+    except FlashcardGenerationError:
+        app.logger.exception("Flashcard generation failed")
+        return jsonify({
+            "error": "AI service is temporarily unavailable. Please try again later."
+        }), 503
+
     return jsonify(flashcards)
 
 @app.route('/export-pdf', methods=['POST'])

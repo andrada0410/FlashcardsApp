@@ -63,7 +63,12 @@ Create a `.env` file inside the `backend/` directory and add your API Key:
 
 ```env
 GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_FALLBACK_MODEL=gemini-2.5-flash-lite
 ```
+
+If the primary model is unavailable, the backend tries the fallback model. Both
+models use Gemini, so the fallback may not help during a provider-wide outage.
 
 ### 3. Install Dependencies & Start Backend
 
